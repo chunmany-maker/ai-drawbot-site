@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI DRAWBOT — AI 機械臂現場繪畫互動服務｜香港活動・展覽・市集・企業晚宴</title>
+<meta name="description" content="AI DRAWBOT 提供香港現場 AI 機械臂即場手繪人像及寵物畫像互動體驗，適合大型展覽博覽、商場市集、大學創科及企業晚宴。約 2–3 分鐘現場實時繪畫，支援品牌專屬客製相框。">
+<style>
+:root {
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --ink: #141722;
+  --muted: #5a6175;
+  --yellow: #ffd600;
+  --yellow-soft: #fff8cc;
+  --cyan: #00b8ff;
+  --cyan-soft: #e6f8ff;
+  --coral: #ff2d55;
+  --coral-soft: #fff0f3;
+  --wa: #25d366;
+  --wa-dark: #1ba850;
+  --border: #e8eaf0;
+  --radius: 20px;
+  --shadow: 0 10px 30px rgba(20, 23, 34, 0.07);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+img, video { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 250, 247, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 900;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+.brand img {
+  height: 44px;
+  width: auto;
+}
+.brand span small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.nav-links a {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  transition: color .18s;
+}
+.nav-links a:hover { color: var(--coral); }
+.nav-cta {
+  background: var(--wa);
+  color: #fff !important;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.28);
+  white-space: nowrap;
+}
+.nav-cta:hover { background: var(--wa-dark); color: #fff !important; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-wa {
+  background: var(--wa);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.32);
+}
+.btn-wa:hover { background: var(--wa-dark); }
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(20, 23, 34, 0.18);
+}
+.btn-outline {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.btn-yellow:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+
+/* Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 44px 0 56px;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(255, 214, 0, 0.26), transparent 36%),
+    radial-gradient(circle at 92% 18%, rgba(0, 184, 255, 0.20), transparent 38%),
+    linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 40px;
+  align-items: center;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: clamp(32px, 4.2vw, 48px);
+  line-height: 1.2;
+  font-weight: 900;
+  margin: 0 0 16px;
+  letter-spacing: -0.02em;
+}
+.hero h1 mark {
+  background: linear-gradient(transparent 58%, var(--yellow) 58%);
+  color: inherit;
+  padding: 0 4px;
+}
+.hero-lead {
+  font-size: 17px;
+  color: var(--muted);
+  margin: 0 0 24px;
+  max-width: 560px;
+}
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 26px;
+}
+.metric {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.metric strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.metric span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.hero-note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Phone Video Showcase */
+.video-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.phone-frame {
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  background: var(--ink);
+  border-radius: 30px;
+  padding: 10px;
+  box-shadow: 0 22px 54px rgba(20, 23, 34, 0.22), 8px 8px 0 var(--yellow);
+  border: 2.5px solid var(--ink);
+}
+.phone-frame video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  object-fit: cover;
+  background: #000;
+}
+.video-caption {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--cyan-soft);
+  border: 1.5px solid #b8ebff;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+/* Trust Strip */
+.trust-strip {
+  background: var(--ink);
+  color: #fff;
+  padding: 18px 0;
+}
+.trust-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  gap: 14px 28px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.trust-items span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot-y { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); display: inline-block; }
+.dot-c { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); display: inline-block; }
+.dot-r { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); display: inline-block; }
+
+/* Sections */
+section { padding: 68px 0; }
+.sec-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+.sec-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--yellow-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--yellow);
+  margin-bottom: 10px;
+}
+h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 900;
+  margin: 0 0 10px;
+  line-height: 1.25;
+}
+.sub { color: var(--muted); font-size: 16px; margin: 0; }
+
+/* 6 Features */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 24px;
+  box-shadow: var(--shadow);
+  transition: transform .18s, border-color .18s;
+}
+.feature-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+.feat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 14px;
+  border: 2px solid var(--ink);
+}
+.ic-y { background: var(--yellow); }
+.ic-c { background: var(--cyan-soft); }
+.ic-r { background: var(--coral-soft); }
+.feature-card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+.feature-card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+/* 4-Step Flow */
+.flow-sec { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.step-card {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.step-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #141722;
+  overflow: hidden;
+}
+.step-media img, .step-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.step-num {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 900;
+  font-size: 13px;
+  padding: 3px 11px;
+  border-radius: 999px;
+}
+.step-body { padding: 18px; }
+.step-body h3 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+.step-body p { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* Interactive Case Studies & Gallery */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.tab-btn {
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .16s;
+}
+.tab-btn:hover { border-color: var(--ink); }
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--yellow);
+  border-color: var(--ink);
+  box-shadow: 0 6px 18px rgba(20, 23, 34, 0.16);
+}
+.privacy-pill {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 26px;
+}
+.privacy-pill span {
+  font-size: 13px;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.case-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform .18s;
+  display: flex;
+  flex-direction: column;
+}
+.case-card:hover { transform: translateY(-3px); }
+.case-card.wide { grid-column: span 2; }
+.case-card.hidden { display: none; }
+.case-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #141722;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.case-card.wide .case-media { aspect-ratio: 16 / 9; }
+.case-media img, .case-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.case-card:hover .case-media img { transform: scale(1.03); }
+.case-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(20, 23, 34, 0.84);
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.case-cap {
+  padding: 14px 16px;
+}
+.case-cap strong { display: block; font-size: 15px; margin-bottom: 3px; }
+.case-cap span { font-size: 13px; color: var(--muted); }
+
+/* Packages */
+.pkg-sec { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pkg-card {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 30px 26px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.pkg-card.popular {
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--yellow), 0 16px 36px rgba(20, 23, 34, 0.10);
+}
+.pop-tag {
+  position: absolute;
+  top: -14px;
+  right: 20px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+.pkg-name { font-size: 20px; font-weight: 900; margin: 0 0 6px; }
+.pkg-dur {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0077aa;
+  background: var(--cyan-soft);
+  padding: 4px 12px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  align-self: flex-start;
+}
+.pkg-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  flex: 1;
+}
+.pkg-list li {
+  padding: 7px 0;
+  font-size: 14.5px;
+  color: var(--ink);
+  border-bottom: 1px dashed var(--border);
+  display: flex;
+  gap: 8px;
+}
+.pkg-list li::before {
+  content: "✓";
+  color: var(--wa-dark);
+  font-weight: 900;
+}
+
+/* Occasions + FAQ */
+.occ-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 56px;
+}
+.occ-item {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+.occ-item h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 800; }
+.occ-item p { margin: 0; font-size: 14px; color: var(--muted); }
+
+.faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+details.faq {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+details.faq[open] { border-color: var(--ink); }
+details.faq summary {
+  font-weight: 800;
+  font-size: 15.5px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+details.faq summary::after { content: "+"; font-size: 20px; font-weight: 900; color: var(--coral); }
+details.faq[open] summary::after { content: "−"; }
+details.faq p { margin: 12px 0 0; font-size: 14.5px; color: var(--muted); }
+
+/* Contact Hub & QR Cards */
+.contact-box {
+  background: linear-gradient(135deg, #141722 0%, #1f2538 100%);
+  color: #fff;
+  border-radius: 28px;
+  padding: 48px 34px;
+  position: relative;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 20px 50px rgba(20, 23, 34, 0.18);
+}
+.contact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.contact-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.contact-brand img { height: 84px; width: auto; }
+.contact-brand h2 { text-align: left; color: #fff; margin: 0 0 6px; }
+.contact-brand p { margin: 0; color: #c7cde0; font-size: 15px; }
+
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.qr-card {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 18px 14px;
+  text-align: center;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform .16s;
+  border: 2px solid transparent;
+}
+.qr-card:hover { transform: translateY(-3px); border-color: var(--yellow); }
+.qr-card.wa-card { background: #f0fff5; border-color: var(--wa); }
+.qr-card img.qr {
+  width: 124px;
+  height: 124px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.qr-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+.qr-card.wa-card .qr-label { color: var(--wa-dark); }
+.qr-val { font-size: 15px; font-weight: 900; margin-top: 2px; word-break: break-all; }
+
+.contact-meta {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #cbd1e3;
+}
+.contact-meta a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+
+footer {
+  padding: 28px 0 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 18, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.lightbox.open { display: flex; }
+.lightbox-inner { max-width: 960px; width: 100%; text-align: center; }
+.lightbox-inner img {
+  max-height: 82vh;
+  margin: 0 auto;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.lightbox-cap { color: #fff; margin-top: 12px; font-size: 15px; font-weight: 700; }
+.lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* Floating WhatsApp */
+.wa-float {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+  background: var(--wa);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.42);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wa-float:hover { background: var(--wa-dark); }
+
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: 1fr; text-align: center; }
+  .hero-lead { margin-left: auto; margin-right: auto; }
+  .hero-actions { justify-content: center; }
+  .grid-3, .occ-grid, .case-grid { grid-template-columns: repeat(2, 1fr); }
+  .case-card.wide { grid-column: span 2; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .qr-grid { grid-template-columns: repeat(2, 1fr); }
+  .nav-links a:not(.nav-cta) { display: none; }
+}
+@media (max-width: 600px) {
+  section { padding: 52px 0; }
+  .hero-metrics { grid-template-columns: 1fr; }
+  .grid-3, .occ-grid, .case-grid, .steps { grid-template-columns: 1fr; }
+  .case-card.wide { grid-column: span 1; }
+  .case-card.wide .case-media { aspect-ratio: 4 / 3; }
+  .contact-box { padding: 32px 20px; }
+  .contact-brand { flex-direction: column; text-align: center; }
+  .contact-brand h2 { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <img src="media/logo_clean.png" alt="AI DrawBot Logo">
+      <span>AI DrawBot<small>香港現場 AI 機械臂畫家</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#about">核心優勢</a>
+      <a href="#flow">體驗流程</a>
+      <a href="#cases">真實案例</a>
+      <a href="#faq">常見問題</a>
+      <a class="nav-cta" href="https://wa.me/85297612596?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20AI%20DrawBot%20%E6%B4%BB%E5%8B%95%E6%9C%8D%E5%8B%99%E5%A0%B1%E5%83%B9%E5%8F%8A%E6%AA%94%E6%9C%9F%EF%BC%81" target="_blank" rel="noopener">WhatsApp 查詢</a>
+    </nav>
+  </div>
+</header>
+
+<section id="top" class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">🔥 香港多場大型活動實戰驗證</div>
+      <h1>AI 機械臂現場繪畫<br>為活動<mark>引爆全場排隊人流</mark></h1>
+      <p class="hero-lead">
+        參加者只需即場自拍，<strong>AI DrawBot</strong> 即時將相片轉化為專屬手繪線稿，由機械臂約 <strong>2–3 分鐘</strong>於現場實時落筆繪畫，仲可印製<strong>品牌專屬客製相框</strong>，人像定可愛毛孩都畫得到！
+      </p>
+      <div class="hero-metrics">
+        <div class="metric"><strong>約 2–3 分鐘畫完</strong><span>多部機械臂可同步運作</span></div>
+        <div class="metric"><strong>人像＋毛孩皆可</strong><span>大人細路寵物爭住打卡</span></div>
+        <div class="metric"><strong>100% 品牌客製</strong><span>專屬畫紙相框・印 Logo</span></div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-wa" href="https://wa.me/85297612596?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20AI%20DrawBot%20%E6%B4%BB%E5%8B%95%E5%A0%B1%E5%83%B9%E5%8F%8A%E6%AA%94%E6%9C%9F%EF%BC%81" target="_blank" rel="noopener">💬 WhatsApp 即時報價</a>
+        <a class="btn btn-yellow" href="#cases">睇香港真實活動實況</a>
+      </div>
+      <div class="hero-note">AI DrawBot 香港團隊駐場支援 · Tel: +852 2127 0730 · WhatsApp: +852 9761 2596</div>
+    </div>
+
+    <div class="video-stage">
+      <div class="phone-frame">
+        <video controls playsinline preload="metadata" poster="media/promo_poster.jpg">
+          <source src="media/promo_30s.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="video-caption">▶ 點擊播放 30 秒廣東話實拍宣傳片</div>
+    </div>
+  </div>
+</section>
+
+<div class="trust-strip">
+  <div class="wrap trust-items">
+    <span><i class="dot-y"></i>大型展覽博覽實戰（1–5 部同步運作）</span>
+    <span><i class="dot-c"></i>維港國際企業晚宴</span>
+    <span><i class="dot-r"></i>商場萌寵節日市集</span>
+    <span><i class="dot-y"></i>HKU 大學創科週活動</span>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">WHY AI DRAWBOT</div>
+      <h2>點解各大品牌同活動策劃都揀 AI DrawBot？</h2>
+      <p class="sub">針對活動互動不足、社交媒體話題不足、人流停留時間短等痛點，一站式打造最搶眼打卡體驗。</p>
+    </div>
+    <div class="grid-3">
+      <div class="feature-card">
+        <div class="feat-icon ic-y">⚡</div>
+        <h3>即場吸睛・自帶排隊效應</h3>
+        <p>機械臂現場揮筆作畫極具科技感，自然吸引途人駐足圍觀並停留排隊，迅速炒熱全場氣氛。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon ic-c">🎨</div>
+        <h3>專屬手繪人像・高收藏價值</h3>
+        <p>每位賓客都可帶走獨一無二嘅實體手繪畫像，比一般贈品更具紀念價值，大幅提升品牌好感度。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon ic-r">🐾</div>
+        <h3>唔止人像・連毛孩都畫得到</h3>
+        <p>AI 精準捕捉人物神韻以至狗狗貓咪萌態，無論親子活動、寵物市集定萬聖節派對都極受歡迎。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon ic-c">🏷️</div>
+        <h3>100% 品牌客製相框及風格</h3>
+        <p>畫紙邊框、活動標誌、QR Code 及主題插畫均可按品牌視覺度身設計，賓客打卡自動幫你宣傳。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon ic-y">🤖</div>
+        <h3>多部機械臂同步・高效產出</h3>
+        <p>可因應人流部署 1 至 5 部機械臂同步作畫，大幅縮短輪候時間，輕鬆應付大型展覽高峰。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon ic-r">🛠️</div>
+        <h3>香港團隊一站式駐場支援</h3>
+        <p>由事前畫紙設計、設備運送安裝到現場操作指引全由 AI DrawBot 香港團隊跟進，主辦方零煩惱。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="flow" class="flow-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">HOW IT WORKS</div>
+      <h2>四步極速互動流程</h2>
+      <p class="sub">全程由真實香港活動實拍示範——簡單好玩、零操作門檻，大人細路都識玩。</p>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-media">
+          <img src="media/hku_ipad_selfie.jpg" alt="現場 iPad 自拍選相" loading="lazy">
+          <span class="step-num">STEP 1</span>
+        </div>
+        <div class="step-body">
+          <h3>即場自拍／上傳相片</h3>
+          <p>參加者喺現場平板即影即選，亦可揀選手機內嘅寵物或合照。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-media">
+          <img src="media/dmc_live_screen.jpg" alt="AI 即時轉換手繪線稿進度螢幕" loading="lazy">
+          <span class="step-num">STEP 2</span>
+        </div>
+        <div class="step-body">
+          <h3>AI 秒速轉手繪線稿</h3>
+          <p>系統自動分析五官輪廓，極速生成生動線稿並排隊發送至機械臂。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-media">
+          <video autoplay loop muted playsinline poster="media/pet_macro_pen.jpg">
+            <source src="media/loop_macro_draw.mp4" type="video/mp4">
+          </video>
+          <span class="step-num">STEP 3</span>
+        </div>
+        <div class="step-body">
+          <h3>機械臂實時精準繪畫</h3>
+          <p>多部機械臂喺品牌專屬畫卡上即場落筆，圍觀賓客紛紛舉機拍片。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-media">
+          <img src="media/pet_card_hand.jpg" alt="手拎完成品牌客製畫作" loading="lazy">
+          <span class="step-num">STEP 4</span>
+        </div>
+        <div class="step-body">
+          <h3>即場帶走・打卡分享</h3>
+          <p>完成即領專屬實體手繪紀念卡，自然帶動 IG／小紅書／FB 社交分享。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">REAL HK EVENTS</div>
+      <h2>香港四大真實活動實況案例</h2>
+      <p class="sub">由數萬人馬拉松博覽、維港高級企業晚宴、萬聖節萌寵市集到港大創科週，實戰表現一目了然。</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-filter="all">全部精選</button>
+      <button class="tab-btn" data-filter="expo">大型展覽博覽</button>
+      <button class="tab-btn" data-filter="gala">維港企業晚宴</button>
+      <button class="tab-btn" data-filter="pet">商場萌寵市集</button>
+      <button class="tab-btn" data-filter="hku">大學創科活動</button>
+    </div>
+    <div class="privacy-pill"><span>🔒 為保障現場賓客私隱，以下活動實況相片及影片之清晰人臉均已作柔和模糊處理</span></div>
+
+    <div class="case-grid" id="caseGrid">
+      <!-- Featured Video Card: DMC Victoria Harbour Live Arms -->
+      <article class="case-card wide" data-cat="gala">
+        <div class="case-media" style="cursor:default">
+          <video autoplay loop muted playsinline poster="media/dmc_three_arms.jpg">
+            <source src="media/loop_dmc_arms.mp4" type="video/mp4">
+          </video>
+          <span class="case-badge">🎬 實拍短片 · 維港企業晚宴</span>
+        </div>
+        <div class="case-cap">
+          <strong>多部機械臂同步繪製「Welcome Hong Kong」專屬紀念畫卡</strong>
+          <span>配合實時進度平板與大理石展台布置，完美融入高級國際會議及企業酒會格調。</span>
+        </div>
+      </article>
+
+      <!-- Oval Expo Hero -->
+      <article class="case-card" data-cat="expo">
+        <div class="case-media" data-zoom="media/oval_booth_hero.jpg" data-title="中銀港珠澳大橋半馬博覽 · 多部機械臂一字排開">
+          <img src="media/oval_booth_hero.jpg" alt="大型博覽多部 AI DrawBot 展台" loading="lazy">
+          <span class="case-badge">大型展覽博覽</span>
+        </div>
+        <div class="case-cap">
+          <strong>馬拉松博覽「智能畫家」主題展位</strong>
+          <span>多部機械臂同步一字排開，配合品牌訂製背景牆，成為全場打卡熱點。</span>
+        </div>
+      </article>
+
+      <!-- Oval Crowd -->
+      <article class="case-card" data-cat="expo">
+        <div class="case-media" data-zoom="media/oval_crowd_expo.jpg" data-title="大型博覽實況 · 現場觀眾圍觀排隊體驗">
+          <img src="media/oval_crowd_expo.jpg" alt="博覽會現場人潮圍觀 AI 機械臂" loading="lazy">
+          <span class="case-badge">大型展覽博覽</span>
+        </div>
+        <div class="case-cap">
+          <strong>全日人流不絕・吸引傳媒採訪拍攝</strong>
+          <span>參加者圍觀機械臂落筆過程並舉機拍片，展位停留時間倍增。</span>
+        </div>
+      </article>
+
+      <!-- Oval Cards -->
+      <article class="case-card" data-cat="expo">
+        <div class="case-media" data-zoom="media/oval_cards_close.jpg" data-title="品牌客製相框成品特寫">
+          <img src="media/oval_cards_close.jpg" alt="馬拉松品牌客製手繪人像成品卡" loading="lazy">
+          <span class="case-badge">大型展覽博覽</span>
+        </div>
+        <div class="case-cap">
+          <strong>賽事專屬主題畫卡成品</strong>
+          <span>精細線條配搭客戶專屬印刷畫紙，每張均成參加者珍藏紀念品。</span>
+        </div>
+      </article>
+
+      <!-- DMC Harbour Panoramic -->
+      <article class="case-card" data-cat="gala">
+        <div class="case-media" data-zoom="media/dmc_harbour_hero.jpg" data-title="維港景觀企業晚宴展台全景">
+          <img src="media/dmc_harbour_hero.jpg" alt="維港景觀 AI DrawBot 企業活動展台" loading="lazy">
+          <span class="case-badge">維港企業晚宴</span>
+        </div>
+        <div class="case-cap">
+          <strong>維港海景場地高雅部署</strong>
+          <span>簡潔無線感擺位設計，切合五星級酒店、會展及國際企業接待活動。</span>
+        </div>
+      </article>
+
+      <!-- DMC VIP Crowd -->
+      <article class="case-card" data-cat="gala">
+        <div class="case-media" data-zoom="media/dmc_vip_crowd.jpg" data-title="國際企業嘉賓圍觀互動體驗">
+          <img src="media/dmc_vip_crowd.jpg" alt="企業晚宴嘉賓圍觀 AI 機械臂繪畫" loading="lazy">
+          <span class="case-badge">維港企業晚宴</span>
+        </div>
+        <div class="case-cap">
+          <strong>國際賓客爭相圍觀互動</strong>
+          <span>打破酒會破冰隔膜，令海外來賓帶走獨一無二嘅香港手繪手信。</span>
+        </div>
+      </article>
+
+      <!-- DMC Cards -->
+      <article class="case-card" data-cat="gala">
+        <div class="case-media" data-zoom="media/dmc_hk_cards.jpg" data-title="Welcome Hong Kong 客製畫作一覽">
+          <img src="media/dmc_hk_cards.jpg" alt="香港主題金框客製人像畫作" loading="lazy">
+          <span class="case-badge">維港企業晚宴</span>
+        </div>
+        <div class="case-cap">
+          <strong>香港地標主題客製畫框</strong>
+          <span>可按企業周年或海外賓客主題設計專屬邊框與標語。</span>
+        </div>
+      </article>
+
+      <!-- Petcious Banner Booth -->
+      <article class="case-card" data-cat="pet">
+        <div class="case-media" data-zoom="media/pet_banner_booth.jpg" data-title="商場戶外萌寵市集 · AI DRAWBOT 主題攤位">
+          <img src="media/pet_banner_booth.jpg" alt="AI DRAWBOT 戶外市集攤位" loading="lazy">
+          <span class="case-badge">商場萌寵市集</span>
+        </div>
+        <div class="case-cap">
+          <strong>商場戶外嘉年華・日夜全天候吸客</strong>
+          <span>彈性室內外帳篷設置，吸引大量家庭與毛孩主人駐足體驗。</span>
+        </div>
+      </article>
+
+      <!-- Petcious Dogs -->
+      <article class="case-card" data-cat="pet">
+        <div class="case-media" data-zoom="media/pet_dogs_costume.jpg" data-title="萬聖節萌寵大巡遊 · 狗狗現場體驗">
+          <img src="media/pet_dogs_costume.jpg" alt="萬聖節造型小狗於 AI DrawBot 攤位" loading="lazy">
+          <span class="case-badge">商場萌寵市集</span>
+        </div>
+        <div class="case-cap">
+          <strong>毛孩造型一樣精準手繪</strong>
+          <span>支援寵物相片即場 AI 轉線稿，寵物友善商場及節日市集必備亮點。</span>
+        </div>
+      </article>
+
+      <!-- Petcious Night Booth -->
+      <article class="case-card" data-cat="pet">
+        <div class="case-media" data-zoom="media/pet_night_booth.jpg" data-title="夜間市集人流與滿枱完成作品">
+          <img src="media/pet_night_booth.jpg" alt="夜間寵物市集 AI DrawBot 攤位人潮" loading="lazy">
+          <span class="case-badge">商場萌寵市集</span>
+        </div>
+        <div class="case-cap">
+          <strong>滿枱手繪作品・極高回頭與分享率</strong>
+          <span>即畫即展示嘅作品牆成為最佳生招牌，持續吸引新一批顧客排隊。</span>
+        </div>
+      </article>
+
+      <!-- HKU Arms Sign -->
+      <article class="case-card" data-cat="hku">
+        <div class="case-media" data-zoom="media/hku_arms_sign.jpg" data-title="HKU Innovation Week 2026 · 四部機械臂與體驗立牌">
+          <img src="media/hku_arms_sign.jpg" alt="港大創科週四部 AI 機械臂展台" loading="lazy">
+          <span class="case-badge">大學創科活動</span>
+        </div>
+        <div class="case-cap">
+          <strong>香港大學創科週（HKU Innovation Week）</strong>
+          <span>4 部機械臂配合中英雙語指示牌，展示 AI 視覺結合機械控制實力。</span>
+        </div>
+      </article>
+
+      <!-- HKU Output Wall -->
+      <article class="case-card" data-cat="hku">
+        <div class="case-media" data-zoom="media/hku_cards_wall.jpg" data-title="HKU 活動完成畫作展示牆">
+          <img src="media/hku_cards_wall.jpg" alt="HKU 活動現場完成作品牆" loading="lazy">
+          <span class="case-badge">大學創科活動</span>
+        </div>
+        <div class="case-cap">
+          <strong>單日過百幅個人化手繪作品</strong>
+          <span>穩定高效產出，適合大學開放日、STEM 體驗日及大型校園嘉年華。</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">OCCASIONS &amp; FAQ</div>
+      <h2>適用場合與常見問題</h2>
+      <p class="sub">快速了解活動籌備所需資料，幫你輕鬆規劃展位。</p>
+    </div>
+
+    <div class="occ-grid">
+      <div class="occ-item"><h3>🏢 企業活動及周年晚宴</h3><p>為嘉賓及員工即場製作專屬手繪人像紀念品，炒熱酒會氣氛。</p></div>
+      <div class="occ-item"><h3>🛍️ 商場節日及主題市集</h3><p>人像與寵物皆可繪畫，帶動消費換領與社交媒體打卡曝光。</p></div>
+      <div class="occ-item"><h3>🎪 大型展覽及品牌快閃店</h3><p>多部機械臂同步列陣，視覺震撼力強，有效留住展位人流。</p></div>
+      <div class="occ-item"><h3>🎓 大學創科週及學校 STEM</h3><p>結合生成式 AI 與機械臂實演，寓教於樂嘅科技互動示範。</p></div>
+      <div class="occ-item"><h3>🎉 產品發布會及 VIP 派對</h3><p>配合品牌主視覺訂製限量畫卡，令每位來賓記住品牌。</p></div>
+      <div class="occ-item"><h3>✈️ 旅遊及國際會議接待</h3><p>印製香港主題紀念框，送畀海外賓客最具心思嘅香港手信。</p></div>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq" open>
+        <summary>每幅畫作需要幾耐？每小時可以服務幾多賓客？</summary>
+        <p>單部機械臂完成一幅精細手繪畫作約需 2–3 分鐘（視乎線條精細度）。若配備 2 至 5 部機械臂同步運作，每小時可輕鬆產出約 40 至 100+ 幅個人化作品，滿足高人流大型活動需求。</p>
+      </details>
+      <details class="faq">
+        <summary>可唔可以畫寵物、情侶合照或者小朋友？</summary>
+        <p>完全可以！AI 系統支援單人、雙人合照、小朋友以及狗狗貓咪等毛孩，現場即拍或者提供手機相片都可以繪畫。</p>
+      </details>
+      <details class="faq">
+        <summary>場地需要提供啲咩空間同電力配套？</summary>
+        <p>標準配置只需要一張約 1.5 – 2 米長檯及一個標準 13A 電源插座即可運作；如需 3 – 5 部大型陣列，我們會按場地平面圖預先協助規劃。</p>
+      </details>
+      <details class="faq">
+        <summary>客製化品牌畫紙相框需要提早幾耐確認？</summary>
+        <p>建議最少於活動前 7 – 10 個工作天確認檔期及品牌 Logo／設計稿，以便安排專屬印刷及繪畫風格預先測試。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="contact" style="padding-top:20px">
+  <div class="wrap">
+    <div class="contact-box">
+      <div class="contact-top">
+        <div class="contact-brand">
+          <img src="media/logo_clean.png" alt="AI DrawBot Logo">
+          <div>
+            <h2>即刻聯絡我哋・預約活動檔期</h2>
+            <p>歡迎 WhatsApp 查詢報價、索取更多案例影片或預約現場示範。</p>
+          </div>
+        </div>
+        <a class="btn btn-wa" href="https://wa.me/85297612596?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20AI%20DrawBot%20%E6%B4%BB%E5%8B%95%E6%9C%8D%E5%8B%99%E5%A0%B1%E5%83%B9%E5%8F%8A%E6%AA%94%E6%9C%9F%EF%BC%81" target="_blank" rel="noopener">💬 立即 WhatsApp (+852 9761 2596)</a>
+      </div>
+
+      <div class="qr-grid">
+        <a class="qr-card wa-card" href="https://wa.me/85297612596" target="_blank" rel="noopener">
+          <img class="qr" src="media/qr_wa.png" alt="WhatsApp QR Code">
+          <span class="qr-label">WhatsApp 立即預約</span>
+          <span class="qr-val">+852 9761 2596</span>
+        </a>
+        <a class="qr-card" href="https://www.instagram.com/aidrawbot_hk/" target="_blank" rel="noopener">
+          <img class="qr" src="media/qr_ig.png" alt="Instagram QR Code">
+          <span class="qr-label">Instagram 帳戶</span>
+          <span class="qr-val">@aidrawbot_hk</span>
+        </a>
+        <a class="qr-card" href="https://www.facebook.com/search/top?q=AI%20Drawbothk" target="_blank" rel="noopener">
+          <img class="qr" src="media/qr_fb.png" alt="Facebook QR Code">
+          <span class="qr-label">Facebook 專頁</span>
+          <span class="qr-val">AI Drawbothk</span>
+        </a>
+        <a class="qr-card" href="https://sacgloballtd.shoplineapp.com/pages/draw-me-bot" target="_blank" rel="noopener">
+          <img class="qr" src="media/qr_web.png" alt="官方網頁 QR Code">
+          <span class="qr-label">官方網頁</span>
+          <span class="qr-val">掃碼瀏覽介紹頁</span>
+        </a>
+      </div>
+
+      <div class="contact-meta">
+        <span><strong>AI DrawBot HK</strong> · 香港專業 AI 互動活動方案</span>
+        <span>Tel: <a href="tel:+85221270730">+852 2127 0730</a> · WhatsApp: <a href="https://wa.me/85297612596" target="_blank" rel="noopener">+852 9761 2596</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 AI DrawBot · AI 機械臂現場繪畫互動服務</div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/85297612596?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20AI%20DrawBot%20%E6%B4%BB%E5%8B%95%E6%9C%8D%E5%8B%99%EF%BC%81" target="_blank" rel="noopener">💬 WhatsApp 報價</a>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lightbox-close" id="lbClose" aria-label="關閉">×</button>
+  <div class="lightbox-inner">
+    <img id="lbImg" src="" alt="">
+    <div class="lightbox-cap" id="lbCap"></div>
+  </div>
+</div>
+
+<script>
+// Filterable event case studies
+const tabs = document.querySelectorAll('.tab-btn');
+const cards = document.querySelectorAll('#caseGrid .case-card');
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabs.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    cards.forEach(c => {
+      c.classList.toggle('hidden', f !== 'all' && c.dataset.cat !== f);
+    });
+    notifyHeight();
+  });
+});
+
+// Lightbox zoom
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+const lbCap = document.getElementById('lbCap');
+document.querySelectorAll('[data-zoom]').forEach(el => {
+  el.addEventListener('click', () => {
+    lbImg.src = el.dataset.zoom;
+    lbCap.textContent = el.dataset.title || '';
+    lb.classList.add('open');
+  });
+});
+document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+
+// Shopline parent iframe auto-height support
+function notifyHeight() {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'aidrawbot-height', height: document.documentElement.scrollHeight }, '*');
+  }
+}
+window.addEventListener('load', notifyHeight);
+window.addEventListener('resize', notifyHeight);
+new ResizeObserver(notifyHeight).observe(document.body);
+</script>
+</body>
+</html>
